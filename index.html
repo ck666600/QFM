@@ -153,9 +153,9 @@ body{font-size:var(--text-body);line-height:1.7}
 <p class="cost-discovery"><a href="#cost-structure">Why does QFM change where the backlog waits? Explore the cost-structure cases →</a></p>
 </div></section>
 <section class="section architecture-section" id="architecture"><div class="wrap"><div class="section-head"><div><div class="eyebrow">03 / Inside the policy</div><h2>Structure and time,<br>in one decision.</h2></div><p class="section-copy">QFM treats every queue, resource pool, and connection as an entity. It exchanges information over the topology, distills experience over time, and outputs a service allocation that satisfies the constraints.</p></div><div class="arch-visual" id="arch-viewer"><div class="arch-caption"><span>Model architecture</span><button type="button" id="arch-fullscreen">Full screen</button></div>
-<div class="arch-controls" role="group" aria-label="Jump to an architecture module"><button type="button" data-arch-focus="0">01 Inputs</button><button type="button" data-arch-focus="1">02 Space–time encoder</button><button type="button" data-arch-focus="2">03 History readout</button><button type="button" data-arch-focus="3">04 Decision graph</button><button type="button" data-arch-focus="4">05 Candidate scoring</button><button type="button" data-arch-focus="5">06 Allocation LP</button></div>
+<div class="arch-controls" role="group" aria-label="Jump to an architecture module"><button type="button" data-arch-focus="0">01 Inputs</button><button type="button" data-arch-focus="1">02 Temporal encoder</button><button type="button" data-arch-focus="2">03 O(1) readout</button><button type="button" data-arch-focus="3">04 Decision graph</button><button type="button" data-arch-focus="4">05 Candidate scoring</button><button type="button" data-arch-focus="5">06 Allocation LP</button></div>
 <p id="arch-view-status"></p>
-<div class="arch-scroller" tabindex="0" aria-label="Architecture diagram, scrollable in both directions"><svg id="architecture-svg" class="arch-svg" viewBox="0 0 1440 900" role="group" aria-label="QFM architecture: network snapshots at 64 time steps; three blocks of same-step graph messages and dilated causal temporal convolutions; attention-based history readout conditioned on the current state, with a current-state bypass; two decision graph layers; scoring of service and idle candidates; a fixed allocation LP; and the execution-feedback loop"></svg></div><div class="arch-detail" aria-live="polite"><strong id="arch-detail-title"></strong><p id="arch-detail-copy"></p></div></div><div class="arch-bottom"><article><h3>Learn from history, not from the answer</h3><p>The model sees the network and what has happened so far, not the true parameters.</p></article><article><h3>Space × time, not simple flattening</h3><p>The model looks at the network and its recent history together.</p></article><article><h3>Shared weights, constrained actions</h3><p>One set of weights for every task; every action satisfies the constraints.</p></article></div></div></section>
+<div class="arch-scroller" tabindex="0" aria-label="Architecture diagram, scrollable in both directions"><svg id="architecture-svg" class="arch-svg" viewBox="0 0 1440 900" role="group" aria-label="QFM O(1) architecture: network snapshots at 512 time steps; four blocks of per-entity dilated causal temporal convolutions with an O(1) ring buffer; O(1) sliding history readout without cross-attention plus a current-state bypass; four decision-time graph layers with local, route, and global connections; scoring of service and idle candidates; a fixed allocation LP; and the execution-feedback loop"></svg></div><div class="arch-detail" aria-live="polite"><strong id="arch-detail-title"></strong><p id="arch-detail-copy"></p></div></div><div class="arch-bottom"><article><h3>Learn from history, not from the answer</h3><p>The model sees the network and what has happened so far, not the true parameters.</p></article><article><h3>O(1) time, then decision-time space</h3><p>Each entity summarizes its own history via a causal TCN ring buffer, then the decision graph coordinates across the network at step t.</p></article><article><h3>Shared weights, constrained actions</h3><p>One set of weights for every task; every action satisfies the constraints.</p></article></div></div></section>
 <section class="section" id="learning" aria-labelledby="learning-title"><div class="wrap">
 <div class="section-head"><div><div class="eyebrow">04 / Learning from experience</div><h2 id="learning-title">Pretrain on teachers.<br>Then learn from its own rollouts.</h2></div></div>
 <article class="learning-phase" aria-labelledby="pretraining-title">
@@ -421,10 +421,10 @@ KEYS.forEach(key=>{
 document.getElementById('case-prev').addEventListener('click',()=>selectTask(selectedCase-1));
 document.getElementById('case-next').addEventListener('click',()=>selectTask(selectedCase+1));
 const ARCH=[
-{title:'01 / Inputs and history',copy:'Queues, resource pools, and their connections are the inputs, together with the last 64 steps of queue lengths, actions, and cost feedback. The true λ, μ, and h are never given to the model.'},
-{title:'02 / Space and time',copy:'Information is passed along the network at each step, then summarized over time, looking only at the present and the past.'},
-{title:'03 / Reading the history',copy:'The current state decides which parts of the history matter most for the next decision.'},
-{title:'04 / Decision graph',copy:'Before acting, queues and pools exchange messages along local service connections and directed routing edges, without global attention.'},
+{title:'01 / Inputs and history',copy:'Queues, resource pools, and their connections are the inputs, together with the last 512 steps of queue lengths, actions, and cost feedback. The true λ, μ, and h are never given to the model.'},
+{title:'02 / Per-entity temporal encoder',copy:'Each queue, pool, and edge runs four blocks of dilated causal temporal convolutions over its own history (no same-step graph messages), updating in O(1) via a ring buffer at inference.'},
+{title:'03 / O(1) history readout',copy:'Instead of O(K) cross-attention, the readout combines O(1) sliding window aggregates (mean, evidence, and coverage) with the latest TCN output and a current-state bypass.'},
+{title:'04 / Decision-time graph',copy:'At decision time only, four entity graph layers exchange messages along local service connections, directed routing edges, and global node attention.'},
 {title:'05 / Scoring the options',copy:'Each pool scores every queue it can serve, and also the option of staying idle.'},
 {title:'06 / A valid allocation',copy:'A small linear program turns the scores into an allocation that respects capacities and queue lengths. The same weights are used for every task.'}
 ];
@@ -435,74 +435,105 @@ function drawArchitecture(){
   const defs=add(s,'defs',{});
   [['arch-arrow',C.line],['arch-feedback',C.feedback],['arch-bypass',C.accent]].forEach(([id,color])=>{const m=node('marker',{id,markerWidth:7,markerHeight:7,refX:6,refY:3.5,orient:'auto'});m.append(node('path',{d:'M0 0L7 3.5L0 7Z',fill:color}));defs.append(m);});
   const routeMarker=node('marker',{id:'arch-route',markerWidth:8,markerHeight:8,refX:7,refY:4,orient:'auto',markerUnits:'userSpaceOnUse'});routeMarker.append(node('path',{d:'M0 0L8 4L0 8Z',fill:C.r}));defs.append(routeMarker);
+  const routeSoft=node('marker',{id:'arch-route-soft',markerWidth:7,markerHeight:7,refX:6,refY:3.5,orient:'auto',markerUnits:'userSpaceOnUse'});routeSoft.append(node('path',{d:'M0 0L7 3.5L0 7Z',fill:C.r,opacity:.55}));defs.append(routeSoft);
   const T=(g,x,y,v,size=18,fill=C.muted,anchor='start',weight=400)=>add(g,'text',{x,y,'font-size':size,fill,'text-anchor':anchor,'font-weight':weight},v);
   const R=(g,x,y,w,h,fill,stroke='none',rx=8,extra={})=>add(g,'rect',{x,y,width:w,height:h,rx,fill,stroke,...extra});
   const L=(g,d,stroke,width=2,extra={})=>add(g,'path',{d,fill:'none',stroke,'stroke-width':width,...extra});
   const flow=(d,type='main')=>add(s,'path',{d,fill:'none',stroke:type==='feedback'?C.feedback:type==='bypass'?C.accent:C.line,'stroke-width':2.5,'stroke-dasharray':type==='main'?'none':'6 4','marker-end':type==='feedback'?'url(#arch-feedback)':type==='bypass'?'url(#arch-bypass)':'url(#arch-arrow)','data-connection':type,class:type==='main'?'':'arch-flow'});
-  const block=(i,x,y,w,h,title)=>{const g=add(s,'g',{class:'arch-step',role:'button',tabindex:0,'data-stage':i,'aria-label':ARCH[i].title,'aria-pressed':'false'});const box=R(g,x,y,w,h,C.panel,C.border,16,{'stroke-width':1.5});box.setAttribute('class','box');T(g,x+20,y+34,'0'+(i+1)+'  '+title,22,C.text,'start',600);g.addEventListener('click',()=>selectArch(i));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectArch(i);}});return g;};
+  const block=(i,x,y,w,h,title)=>{const g=add(s,'g',{class:'arch-step',role:'button',tabindex:0,'data-stage':i,'aria-label':ARCH[i].title,'aria-pressed':'false'});const box=R(g,x,y,w,h,C.panel,C.border,16,{'stroke-width':1.5});box.setAttribute('class','box');T(g,x+20,y+34,'0'+(i+1)+'  '+title,21,C.text,'start',600);g.addEventListener('click',()=>selectArch(i));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectArch(i);}});return g;};
   const GQ=[[.1,.3],[.44,.08],[.82,.26],[.34,.74],[.78,.8]],GP=[[.05,.86],[.56,.46],[.98,.56]],GE=[[0,0],[0,3],[1,1],[2,2],[2,4]],GR=[[0,1],[1,2],[3,4]];
-  const miniGraph=(g,x,y,w,h,{r=9,load=[.6,.4,.8,.3,.5],glow=false,global=false,opacity=1,outline='#ffffff'}={})=>{
+  const miniGraph=(g,x,y,w,h,{r=9,load=[.6,.4,.8,.3,.5],glow=false,global=false,perEntity=false,opacity=1,outline='#ffffff'}={})=>{
     const gg=add(g,'g',{opacity,'data-mini-graph':''});
     const q=GQ.map(([a,b])=>[x+a*w,y+b*h]),p=GP.map(([a,b])=>[x+a*w,y+b*h]);
-    if(global)q.forEach((a,i)=>q.forEach((b,j)=>{if(j>i)L(gg,`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`,C.feedback,1.2,{'stroke-dasharray':'2 5',opacity:.7});}));
-    GE.forEach(([pi,qi])=>L(gg,`M${p[pi][0]} ${p[pi][1]}L${q[qi][0]} ${q[qi][1]}`,C.e,glow?2.4:1.6,glow?{'stroke-dasharray':'5 5',class:'arch-flow'}:{opacity:.85}));
-    GR.forEach(([a,b])=>{const A=q[a],B=q[b],dx=B[0]-A[0],dy=B[1]-A[1],n=Math.hypot(dx,dy),ux=dx/n,uy=dy/n;L(gg,`M${A[0]+ux*r} ${A[1]+uy*r}L${B[0]-ux*(r+3)} ${B[1]-uy*(r+3)}`,C.r,2,{'marker-end':'url(#arch-route)'});});
-    p.forEach(([a,b])=>R(gg,a-r*.85,b-r*.85,r*1.7,r*1.7,C.p,outline,3,{'stroke-width':1}));
-    q.forEach(([a,b],i)=>add(gg,'circle',{cx:a,cy:b,r,fill:C.q,'fill-opacity':.25+.75*load[i],stroke:C.q,'stroke-width':1.2}));
+    if(global){const all=[...q,...p];all.forEach((a,i)=>all.forEach((b,j)=>{if(j>i)L(gg,`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`,C.feedback,1.2,{'stroke-dasharray':'3 4',opacity:.68});}));}
+    GE.forEach(([pi,qi])=>{
+      if(perEntity){L(gg,`M${p[pi][0]} ${p[pi][1]}L${q[qi][0]} ${q[qi][1]}`,C.e,1.4,{opacity:.38});add(gg,'circle',{cx:(p[pi][0]+q[qi][0])/2,cy:(p[pi][1]+q[qi][1])/2,r:2.6,fill:C.e,opacity:.85});}
+      else L(gg,`M${p[pi][0]} ${p[pi][1]}L${q[qi][0]} ${q[qi][1]}`,C.e,glow?2.4:1.6,glow?{'stroke-dasharray':'5 5',class:'arch-flow'}:{opacity:.85});
+    });
+    GR.forEach(([a,b])=>{
+      const A=q[a],B=q[b],dx=B[0]-A[0],dy=B[1]-A[1],n=Math.hypot(dx,dy),ux=dx/n,uy=dy/n;
+      if(perEntity)L(gg,`M${A[0]+ux*r} ${A[1]+uy*r}L${B[0]-ux*(r+3)} ${B[1]-uy*(r+3)}`,C.r,1.4,{opacity:.45,'marker-end':'url(#arch-route-soft)'});
+      else L(gg,`M${A[0]+ux*r} ${A[1]+uy*r}L${B[0]-ux*(r+3)} ${B[1]-uy*(r+3)}`,C.r,2,{'marker-end':'url(#arch-route)'});
+    });
+    p.forEach(([a,b])=>{
+      if(perEntity)R(gg,a-r*1.28,b-r*1.28,r*2.56,r*2.56,'none',C.soft,4,{'stroke-width':1.2,'stroke-dasharray':'2 2'});
+      R(gg,a-r*.85,b-r*.85,r*1.7,r*1.7,C.p,outline,3,{'stroke-width':1});
+    });
+    q.forEach(([a,b],i)=>{
+      if(perEntity)add(gg,'circle',{cx:a,cy:b,r:r+3.2,fill:'none',stroke:C.accent,'stroke-width':1.25,'stroke-dasharray':'2.5 2'});
+      add(gg,'circle',{cx:a,cy:b,r,fill:C.q,'fill-opacity':.25+.75*load[i],stroke:C.q,'stroke-width':1.2});
+    });
     return gg;
   };
-  T(s,30,40,'QFM',24,C.text,'start',600);T(s,1410,40,'Shared weights · ~9.59M parameters',18,C.muted,'end');
+  T(s,30,40,'QFM · O(1)',24,C.text,'start',700);T(s,1410,40,'Shared weights · ~52.4M parameters',18,C.muted,'end');
 
   const input=block(0,30,66,320,440,'Inputs & history');
   const loads=[[.2,.5,.3,.6,.2],[.4,.3,.5,.4,.3],[.5,.6,.4,.3,.6],[.75,.4,.9,.5,.45]];
-  for(let i=3;i>=0;i--){const sx=54+20*i,sy=196-20*i;R(input,sx,sy,210,150,C.deep,i?C.border:C.accent,10,{'stroke-width':i?1:2,opacity:i?.5+.12*(3-i):1});miniGraph(input,sx+24,sy+18,162,114,{r:8,load:loads[3-i],opacity:i?.3+.15*(3-i):1});}
-  T(input,64,220,'t',18,C.accent,'start',700);T(input,320,154,'t−63',18,C.muted,'end');
-  T(input,54,378,'Last 64 network snapshots',18,C.muted);
+  for(let i=3;i>=0;i--){const sx=54+20*i,sy=196-20*i;R(input,sx,sy,210,150,C.deep,i?C.border:C.accent,10,{'stroke-width':i?1:2,opacity:i?.5+.12*(3-i):1});miniGraph(input,sx+24,sy+18,162,114,{r:8,load:loads[3-i],glow:i===0,opacity:i?.3+.15*(3-i):1});}
+  T(input,64,220,'t',18,C.accent,'start',700);T(input,320,154,'t−511',18,C.muted,'end');
+  T(input,54,378,'Last 512 network snapshots',18,C.muted);
   [['q','Queue'],['p','Pool'],['e','Service edge'],['r','Routing edge']].forEach(([k,label],i)=>{
     const x=54+(i%2)*140,y=414+Math.floor(i/2)*34,g=add(input,'g',{'data-entity-type':i});
     if(k==='q')add(g,'circle',{cx:x+9,cy:y-6,r:8,fill:C.q});
     if(k==='p')R(g,x+2,y-13,15,15,C.p,'none',3);
-    if(k==='e')L(g,`M${x} ${y-6}H${x+20}`,C.e,3);
+    if(k==='e')L(g,`M${x} ${y-6}H${x+20}`,C.e,3,{'stroke-dasharray':'5 3'});
     if(k==='r')L(g,`M${x} ${y-6}H${x+16}`,C.r,2.5,{'marker-end':'url(#arch-route)'});
     T(g,x+28,y,label,18,C.text);
   });
   T(input,54,486,'λ / μ / h are not inputs',18,C.accent);
 
-  const enc=block(1,380,66,620,440,'Space × time encoder');
-  [[1,2],[4,8],[16,32]].forEach((rates,b)=>{
-    const px=394+b*202,py=124,g=add(enc,'g',{'data-st-block':b+1});
-    R(g,px,py,190,344,C.deep,C.faint,12);
-    T(g,px+95,py+26,'Block '+(b+1),18,C.text,'middle',600);
-    miniGraph(g,px+22,py+40,146,86,{r:8,glow:true,load:[.5,.7,.4,.6,.3]});
-    T(g,px+95,py+150,'Same-step messages',18,C.muted,'middle');
-    L(g,`M${px+95} ${py+158}V${py+166}`,C.line,2,{'marker-end':'url(#arch-arrow)'});
+  const enc=block(1,380,66,620,440,'Per-entity temporal encoder');
+  const bSpecs=[['Block 1',[1,2],[1,2]],['Block 2',[4,8],[2,3]],['Block 3',[16,32],[3,4]],['Block 4',[64,127],[3,4]]];
+  bSpecs.forEach(([name,rates,visOff],b)=>{
+    const bw=141,bgap=9,px=394+b*(bw+bgap),py=122,bh=346,g=add(enc,'g',{'data-st-block':b+1});
+    R(g,px,py,bw,bh,C.deep,C.faint,12);
+    T(g,px+bw/2,py+26,name,17,C.text,'middle',600);
+    miniGraph(g,px+14,py+42,bw-28,76,{r:6.5,perEntity:true,load:[.5,.7,.4,.6,.3]});
+    T(g,px+bw/2,py+140,'Per-entity',15,C.muted,'middle',500);
+    L(g,`M${px+bw/2} ${py+148}V${py+159}`,C.line,1.8,{'marker-end':'url(#arch-arrow)'});
     rates.forEach((d,layer)=>{
-      const y=py+206+layer*72,offset=[1,2,4][b]*(layer+1),xs=i=>px+20+i*19,taps=[8,8-offset,8-2*offset];
-      L(g,`M${xs(0)} ${y}H${xs(8)}`,C.border,1.5);
-      for(let i=0;i<9;i++)add(g,'circle',{cx:xs(i),cy:y,r:i===8?6:4,fill:taps.includes(i)?C.accent:C.border,stroke:i===8?'#1e40af':'none','stroke-width':1.5});
-      taps.slice(1).forEach((t,k)=>{const h=10+Math.min(offset*(k+1),16)*1.5;if(t>=0)L(g,`M${xs(8)} ${y-5}Q${(xs(8)+xs(t))/2} ${y-5-h} ${xs(t)} ${y-5}`,C.soft,1.8);else L(g,`M${xs(8)} ${y-5}Q${(xs(8)+px+8)/2} ${y-5-h} ${px+6} ${y-14}`,C.soft,1.8,{'stroke-dasharray':'3 4'});});
-      T(g,px+95,y+22,'d = '+d,18,C.muted,'middle');
+      const y=py+196+layer*68,off=visOff[layer],xs=i=>px+14+i*16,taps=[7,7-off,7-2*off];
+      L(g,`M${xs(0)} ${y}H${xs(7)}`,C.border,1.5);
+      for(let i=0;i<8;i++)add(g,'circle',{cx:xs(i),cy:y,r:i===7?5.4:3.6,fill:taps.includes(i)?C.accent:C.border,stroke:i===7?'#1e40af':'none','stroke-width':1.3});
+      taps.slice(1).forEach((t,k)=>{const h=12+(k+1)*9;if(t>=0)L(g,`M${xs(7)} ${y-5}Q${(xs(7)+xs(t))/2} ${y-5-h} ${xs(t)} ${y-5}`,C.soft,1.8);else L(g,`M${xs(7)} ${y-5}Q${(xs(7)+px+10)/2} ${y-5-h} ${px+8} ${y-12}`,C.soft,1.8,{'stroke-dasharray':'3 3'});});
+      T(g,px+bw/2,y+22,'d = '+d,16,C.muted,'middle');
     });
-    T(g,px+95,py+330,'+ FFN residual',18,C.muted,'middle');
-    if(b<2)L(enc,`M${px+190} ${py+172}H${px+200}`,C.line,2);
+    T(g,px+bw/2,py+bh-14,'+ FFN residual',15,C.muted,'middle');
+    if(b<3)L(enc,`M${px+bw} ${py+bh/2}H${px+bw+bgap}`,C.line,1.8);
   });
-  L(enc,'M414 488H444',C.e,2.6,{'stroke-dasharray':'5 5',class:'arch-flow'});T(enc,452,494,'Graph message: same step',18,C.muted);
-  L(enc,'M720 492Q735 476 750 492',C.soft,1.8);T(enc,758,494,'Causal temporal conv',18,C.muted);
+  add(enc,'circle',{cx:412,cy:489,r:6.5,fill:'none',stroke:C.accent,'stroke-width':1.3,'stroke-dasharray':'2.5 2'});
+  add(enc,'circle',{cx:412,cy:489,r:3.8,fill:C.q});
+  T(enc,426,494,'Per-entity (no same-step graph)',16,C.muted);
+  L(enc,'M706 492Q721 476 736 492',C.soft,2);T(enc,744,494,'Causal TCN · O(1) ring buffer',16,C.muted);
 
-  const read=block(2,1040,66,370,440,'History readout');
-  for(let j=0;j<6;j++)R(read,1064+j*16,138,13,22,C.accent,'none',3,{opacity:.35+.13*j});
-  T(read,1170,155,'Current → Query',18,C.text);
-  [.18,.3,.22,.85,.5,.7,.35,.62].forEach((w,j)=>{const x=1064+j*38,h=18+60*w;L(read,`M1112 162L${x+13} ${262-h}`,C.soft,1.2,{opacity:.3+.6*w});R(read,x,262-h,26,h,C.q,'none',3,{opacity:.3+.7*w,'data-attention':w});R(read,x,270,26,24,C.pale,C.soft,4);});
-  T(read,1064,318,'History → Key / Value',18,C.muted);
-  [['Attn.',C.q],['Last',C.accent],['Mean',C.soft],['Cover','#94a3b8']].forEach(([label,color],j)=>{const x=1062+j*86;for(let k=0;k<4;k++)R(read,x+k*17,334,14,20,color,'none',3,{opacity:.5+.12*k});T(read,x+33,378,label,18,C.muted,'middle');});
+  const read=block(2,1040,66,370,440,'O(1) History readout');
+  T(read,1225,144,'Sliding window state (no cross-attn)',16,C.muted,'middle');
+  for(let j=0;j<8;j++){const bx=1066+j*40,isLast=j===7;R(read,bx,168,28,28,isLast?C.accent:C.pale,isLast?C.accent:C.soft,5,{'stroke-width':isLast?1.5:1.1});}
+  T(read,1080,214,'t−511',14,C.feedback,'middle');T(read,1360,214,'t',15,C.accent,'middle',700);
+  L(read,'M1066 226V238H1334V226',C.soft,1.6);L(read,'M1179 238V260',C.soft,1.6,{'marker-end':'url(#arch-arrow)'});
+  R(read,1068,264,222,34,C.deep,C.soft,8,{'stroke-width':1.3,'stroke-dasharray':'4 3'});
+  T(read,1179,286,'O(1) sliding aggregates',15,C.muted,'middle',500);
+  L(read,'M1179 298V314 M1095 314H1263 M1095 314V330 M1179 314V330 M1263 314V330',C.soft,1.5);
+  L(read,'M1360 222V328',C.accent,1.8,{'stroke-dasharray':'4 3','marker-end':'url(#arch-bypass)'});
+  [['Mean',C.q],['Evid.',C.soft],['Cover','#94a3b8'],['Last',C.accent]].forEach(([label,color],j)=>{
+    const x=1062+j*84;
+    for(let k=0;k<4;k++)R(read,x+k*17,336,14,20,color,'none',3,{opacity:.48+.13*k});
+    T(read,x+33,377,label,17,j===3?C.accent:C.muted,'middle',j===3?600:400);
+  });
   R(read,1062,394,326,30,C.pale,C.soft,8);T(read,1225,415,'Concat → MLP',18,C.text,'middle');
   L(read,'M1225 424V444',C.line,2,{'marker-end':'url(#arch-arrow)'});
   add(read,'circle',{cx:1225,cy:466,r:15,fill:C.accent,'data-fuse':''});T(read,1225,473,'+',22,'#ffffff','middle',700);
 
   const dec=block(3,1050,580,360,260,'Decision-time graph');
-  miniGraph(dec,1084,648,214,168,{r:13,glow:true,load:[.8,.5,.7,.4,.6]});
-  T(dec,1360,690,'2 layers',20,C.text,'middle',600);
-  [['e','Local'],['r','Route']].forEach(([k,label],j)=>{const y=730+j*34;if(k==='e')L(dec,`M1316 ${y-6}H1338`,C.e,2.6);if(k==='r')L(dec,`M1316 ${y-6}H1334`,C.r,2.4,{'marker-end':'url(#arch-route)'});T(dec,1344,y,label,18,C.muted);});
+  miniGraph(dec,1078,646,204,166,{r:12.5,glow:true,global:true,load:[.8,.5,.7,.4,.6]});
+  T(dec,1348,686,'4 layers',20,C.text,'middle',600);
+  [['e','Local'],['r','Route'],['g','Global']].forEach(([k,label],j)=>{
+    const y=728+j*34;
+    if(k==='e')L(dec,`M1302 ${y-6}H1326`,C.e,2.6,{'stroke-dasharray':'5 3'});
+    if(k==='r')L(dec,`M1302 ${y-6}H1322`,C.r,2.4,{'marker-end':'url(#arch-route)'});
+    if(k==='g')L(dec,`M1302 ${y-6}H1326`,C.feedback,1.8,{'stroke-dasharray':'3 4'});
+    T(dec,1332,y,label,17,C.muted);
+  });
 
   const head=block(4,650,580,360,260,'Service & idle scores');
   R(head,676,712,40,40,C.p,'none',6);T(head,696,739,'P',18,'#ffffff','middle',700);
