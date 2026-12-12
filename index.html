@@ -216,19 +216,19 @@ body{font-size:var(--text-body);line-height:1.7}
 <p class="ablation-note">Matched model size (~9.6M parameters). Offline training only, without DAgger.</p>
 </article>
 <article class="ablation-card" id="o1-stgraph-ablation-k512" aria-labelledby="o1-stgraph-caption">
-<div class="ablation-table-scroll" role="region" tabindex="0" aria-label="OOD-1040 K512 O(1) streaming ablation: spatio-temporal graph vs per-entity TCN; scroll horizontally on small screens">
-<table class="ablation-table" data-context="512" data-benchmark="ood1040" data-metric="arithmetic_mean_task_cost_ratio" aria-label="OOD-1040 K512 O(1) streaming ablation: arithmetic mean cost ratio, lower is better">
-<caption id="o1-stgraph-caption"><strong>K512 · O(1) Streaming · OOD-1040</strong> · Spatio-temporal graph vs. per-entity TCN</caption>
+<div class="ablation-table-scroll" role="region" tabindex="0" aria-label="OOD-1040 K512 ablation: STGraph vs TCN + Graph; scroll horizontally on small screens">
+<table class="ablation-table" data-context="512" data-benchmark="ood1040" data-metric="arithmetic_mean_task_cost_ratio" aria-label="OOD-1040 K512 ablation: arithmetic mean cost ratio, lower is better">
+<caption id="o1-stgraph-caption"><strong>K512 · OOD-1040</strong> · Spatio-temporal graph vs. decoupled TCN + Graph</caption>
 <thead><tr><th scope="col">Model</th><th scope="col" data-group="all">All tasks<span>1,040 tasks</span></th><th scope="col" data-group="overload">Overload<span>520 tasks</span></th><th scope="col" data-group="routing_any">With queue-to-queue transfers<span>780 tasks</span></th><th scope="col" data-group="mp_best">MaxPressure best<span>167 tasks</span></th><th scope="col" data-group="bottleneck">Bottleneck<span>120 tasks</span></th></tr></thead>
 <tbody>
 <tr class="ablation-stage-row"><th scope="colgroup" colspan="6">Offline BC · 30k updates</th></tr>
-<tr class="ablation-reference" data-model="o1_stgraph_ring_u30k"><th scope="row">O(1)-STGraph</th><td><strong>1.1725</strong></td><td><strong>1.1218</strong></td><td><strong>1.1796</strong></td><td><strong>1.2605</strong></td><td><strong>1.3759</strong></td></tr>
-<tr data-model="o1_tcn_ring_u30k"><th scope="row">O(1)-TCN</th><td>1.2090</td><td>1.2298</td><td>1.2333</td><td>1.2847</td><td>1.3927</td></tr>
+<tr class="ablation-reference" data-model="stgraph_ood1040_u30k"><th scope="row">STGraph</th><td><strong>1.1725</strong></td><td><strong>1.1218</strong></td><td><strong>1.1796</strong></td><td><strong>1.2605</strong></td><td><strong>1.3759</strong></td></tr>
+<tr data-model="tcn_graph_ood1040_u30k"><th scope="row">TCN + Graph</th><td>1.2090</td><td>1.2298</td><td>1.2333</td><td>1.2847</td><td>1.3927</td></tr>
 <tr class="ablation-stage-row"><th scope="colgroup" colspan="6">After DAgger</th></tr>
-<tr class="ablation-reference" data-model="o1_stgraph_ring_dagger"><th scope="row">O(1)-STGraph</th><td><strong>1.0746</strong></td><td><strong>1.0609</strong></td><td><strong>1.0833</strong></td><td><strong>1.0875</strong></td><td><strong>1.1365</strong></td></tr>
-<tr data-model="o1_tcn_ring_dagger"><th scope="row">O(1)-TCN</th><td>1.0878</td><td>1.0794</td><td>1.0981</td><td>1.1339</td><td>1.1918</td></tr>
+<tr class="ablation-reference" data-model="stgraph_ood1040_dagger"><th scope="row">STGraph</th><td><strong>1.0746</strong></td><td><strong>1.0609</strong></td><td><strong>1.0833</strong></td><td><strong>1.0875</strong></td><td><strong>1.1365</strong></td></tr>
+<tr data-model="tcn_graph_ood1040_dagger"><th scope="row">TCN + Graph</th><td>1.0878</td><td>1.0794</td><td>1.0981</td><td>1.1339</td><td>1.1918</td></tr>
 </tbody></table></div>
-<p class="ablation-note">Both models share the same 4-layer decision-time graph. O(1)-STGraph uses same-step graph message passing inside the temporal encoder, KV-cache history attention, and outer global attention; O(1)-TCN replaces the spatio-temporal encoder with independent per-entity causal TCNs.</p>
+<p class="ablation-note">Both models share the same 4-layer decision-time graph. STGraph interleaves same-step graph message passing inside the temporal encoder with history attention and global attention; TCN + Graph encodes history with independent per-entity causal TCNs before the decision-time graph.</p>
 </article>
 </div></section>
 <section class="closing"><div class="wrap"><div class="closing-top"><h2>Different networks.<br><em>Shared intelligence.</em></h2><p>QFM explores a transferable way to schedule: instead of hand-writing a policy for each network, one shared model decides from structure and experience.</p></div></div></section>
