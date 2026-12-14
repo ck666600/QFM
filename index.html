@@ -574,7 +574,6 @@ function selectDataset(id){
   document.getElementById('result-summary').textContent=isPlugin
     ?'QFM uses one fixed set of weights. The online baseline selects a rule separately for each task.'
     :'QFM observes only the network and its history. The individual classical rules in this chart receive the true system parameters.';
-  document.getElementById('result-caveat').textContent='Individual rule scores are reference values from the earlier benchmark run.';
   document.getElementById('result-protocol').textContent='Each task is normalized by the cost of its best true-parameter rule. The overall score is the arithmetic mean across tasks. The ablation experiments below are separate evaluations.';
   const values=d.methods,s=document.getElementById('benchmark-chart');s.replaceChildren();
   const axisMax=Math.max(2.5,Math.ceil(Math.max(...values.map(m=>m.arith))/.5)*.5),width=Math.max(220,Math.floor(s.getBoundingClientRect().width)),left=14,right=width-22,top=28,rowH=60,height=top+values.length*rowH+24,x=v=>left+v/(axisMax*1.025)*(right-left);
