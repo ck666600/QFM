@@ -99,10 +99,33 @@ body{font-size:var(--text-body);line-height:1.7}
 @media print{.learning-phase{break-inside:avoid}.learning-flow>li{break-inside:avoid}}
 #idea .question-grid{align-items:start;row-gap:24px}.policy-rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;min-width:0}.policy-rule{padding:20px;border:1px solid var(--line);border-radius:12px;background:#f8fafc;min-width:0}.policy-rule h3,.policy-switch h3,.policy-fit h3{font-size:18px;line-height:1.45;margin:6px 0 12px}.policy-rule p,.policy-switch p,.policy-cases p{font-size:15px;line-height:1.7;color:var(--muted);margin:0}.policy-formula{font:19px/1.8 var(--serif);color:#1d4ed8;margin:10px 0;overflow-wrap:anywhere}.policy-rule strong,.policy-switch strong,.policy-cases strong{color:var(--ink)}.policy-switch,.policy-fit{grid-column:1/-1;min-width:0}.policy-switch{padding:20px 24px;border-left:3px solid #2563eb;border-radius:0 10px 10px 0;background:#eff6ff}.policy-visual-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px}.policy-visual-head h3{margin:0}.policy-visual-head .mini-label{font-size:13px}.policy-diagrams{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);gap:12px;align-items:center}.policy-state{margin:0;padding:16px 12px 10px;border:1px solid #bfdbfe;border-radius:12px;background:#fff;min-width:0}.policy-state figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:0 4px 10px;font-size:16px}.policy-state svg{display:block;width:100%;height:auto;max-height:270px;font-family:var(--sans)}.policy-between{text-align:center;color:#b45309;font-size:13px;white-space:nowrap}.policy-between b{display:block;font-size:32px;line-height:1.2;color:#2563eb}.policy-diagram-key{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:16px;font-size:13px;color:var(--muted)}.policy-diagram-key>span{display:inline-flex;align-items:center;gap:7px}.policy-diagram-key i{display:inline-block;width:22px}.policy-diagram-key .service-key{width:16px;height:12px;border:2px solid #2563eb;border-radius:3px;background:#eff6ff}.policy-diagram-key .route-key{border-top:2px dashed #94a3b8}.policy-diagram-key .job-key{width:10px;height:10px;background:#94a3b8;border-radius:2px}.policy-diagram-key strong{margin-left:auto}.policy-diagram-key small{font-size:12px;font-weight:400;color:var(--muted)}.policy-cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.policy-cases article{border:1px solid var(--line);border-radius:12px;padding:18px 16px;min-width:0}.policy-cases .mini-label{font-size:11px;display:block;line-height:1.6;min-height:36px}.policy-cases h4{font-size:17px;margin:3px 0 12px}.policy-topology{display:block;width:100%;height:auto;margin:0 0 18px;font-family:var(--sans)}.policy-cost-chart{display:grid;gap:14px}.policy-bar{display:grid;grid-template-columns:88px minmax(0,1fr) 52px;gap:8px;align-items:center;font-size:13px;color:var(--muted)}.policy-bar>i{height:12px;border-radius:3px;background:#f1f5f9;overflow:hidden}.policy-bar b{display:block;height:100%;background:#94a3b8;border-radius:3px}.policy-bar strong{text-align:right;font:12px/1.5 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}.policy-bar.best{font-weight:600;color:#1d4ed8}.policy-bar.best b{background:#2563eb}.policy-bar.best strong{color:#1d4ed8}
 @media(max-width:760px){.policy-rules,.policy-cases,.policy-diagrams{grid-template-columns:1fr}.policy-rule{padding:18px}.policy-switch{padding:18px 10px}.policy-visual-head{padding:0 6px}.policy-state{padding:12px 6px 8px}.policy-diagrams{gap:10px}.policy-between{display:flex;align-items:center;justify-content:center;gap:12px}.policy-between b{transform:rotate(90deg)}.policy-diagram-key{padding:0 6px;gap:10px 14px}.policy-diagram-key strong{margin-left:0;width:100%}.policy-cases{gap:12px}.policy-cases .mini-label{min-height:0}.policy-cases h4{margin:7px 0 16px}}
+/* OOD-1040 scaling study */
+#scaling{background:#f8fafc;border-bottom:1px solid var(--line)}
+#scaling .section-copy{max-width:470px}
+.scaling-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.scaling-figure{margin:0;display:flex;flex-direction:column;min-width:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.scaling-figure figcaption{padding:21px 24px 0}
+.scaling-figure h3{margin:0;font-size:22px;line-height:1.4;letter-spacing:-.025em;font-weight:600}
+.scaling-figure p{margin:6px 0 0;font-size:var(--text-ui);line-height:1.65;color:var(--muted)}
+.scaling-chart{display:block;width:100%;height:auto;margin:auto 0 0;padding:12px 12px 0;font:15px var(--sans);font-variant-numeric:tabular-nums;fill:var(--muted)}
+.scaling-gridlines{stroke:var(--line);fill:none}
+.scaling-axis{font-size:16px;font-weight:500;fill:var(--ink)}
+.scaling-value{font-weight:600;fill:#1d4ed8;font-size:16px}
+.scaling-figure .scaling-takeaway{margin:0;padding:16px 24px;line-height:1.65;color:#334155;border-top:1px solid var(--line);background:#f8fbff}
+.scaling-takeaway strong{color:#1d4ed8}
+.scaling-data{margin-top:20px;color:var(--muted);font-size:var(--text-note)}
+.scaling-data summary{color:#1d4ed8;cursor:pointer;font-size:var(--text-ui)}
+.scaling-data .score-table{margin-top:0}
+.scaling-data table{font-variant-numeric:tabular-nums}
+.scaling-data caption{text-align:left;font-weight:600;color:var(--ink);padding:14px 9px 4px}
+.scaling-data th[scope=row]{text-align:left;color:var(--ink)}
+@media(max-width:1000px){.scaling-grid{grid-template-columns:1fr}.scaling-chart{max-width:660px;margin-inline:auto}}
+@media(max-width:760px){.scaling-figure figcaption{padding:18px 16px 0}.scaling-chart{padding:10px 0 0}.scaling-figure h3{font-size:20px}.scaling-figure .scaling-takeaway{padding:14px 16px}.scaling-grid{gap:16px}}
+@media print{.scaling-figure{break-inside:avoid}}
 </style>
 </head>
 <body>
-<header class="nav"><div class="nav-inner"><a class="brand" href="#top" aria-label="QFM home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 7h18v18H7zM7 7l18 18M25 7L7 25" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="7" cy="7" r="3" fill="#182926"/><circle cx="25" cy="7" r="3" fill="#182926"/><circle cx="7" cy="25" r="3" fill="#182926"/><circle cx="25" cy="25" r="3" fill="#6993d1"/></svg>QFM<small>@ IE lab</small></a><nav class="nav-links" aria-label="Main navigation"><a href="#explore">Tasks</a><a href="#architecture">Model</a><a href="#learning">Training</a><a href="#results">Results</a></nav><a class="nav-action" href="#explore">Explore cases <span class="arrow">↗</span></a></div></header>
+<header class="nav"><div class="nav-inner"><a class="brand" href="#top" aria-label="QFM home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 7h18v18H7zM7 7l18 18M25 7L7 25" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="7" cy="7" r="3" fill="#182926"/><circle cx="25" cy="7" r="3" fill="#182926"/><circle cx="7" cy="25" r="3" fill="#182926"/><circle cx="25" cy="25" r="3" fill="#6993d1"/></svg>QFM<small>@ IE lab</small></a><nav class="nav-links" aria-label="Main navigation"><a href="#explore">Tasks</a><a href="#architecture">Model</a><a href="#learning">Training</a><a href="#results">Results</a><a href="#scaling">Scaling</a></nav><a class="nav-action" href="#explore">Explore cases <span class="arrow">↗</span></a></div></header>
 <main id="top">
 <section class="hero"><div class="wrap"><div class="hero-grid"><div class="animate-in"><div class="eyebrow">Queueing Foundation Model</div><h1>One policy.<br>Many <em>networks.</em></h1><p class="hero-byline">Led by <strong>Kai Cui</strong> @ Fudan</p><p class="hero-desc"><strong>Inference does not need the true arrival rates λ, service rates μ, or holding costs h.</strong>QFM schedules from the visible network structure, resource capacities, and feedback on queue lengths, past actions, time, and cost. One set of weights serves different tasks.</p><div class="hero-actions"><a class="btn btn-dark" href="#explore">See how it handles different tasks <span class="arrow">↗</span></a><a class="btn btn-light" href="#architecture">Explore the architecture <span class="arrow">↓</span></a></div><div class="hero-meta"><span class="tag">No true λ / μ / h needed</span><span class="tag">One shared model</span></div></div><div class="animate-in"><div class="hero-visual"><div class="visual-top"><strong><span class="status-dot"></span>Parcel factory · real task network</strong><span>9 queues · 3 shared pools</span></div>
 <div class="factory-map-scroll" tabindex="0" aria-label="Full nine-queue factory; scroll horizontally on narrow screens"><svg class="hero-svg" id="queue-animation" viewBox="0 0 600 632" role="group" aria-label="Two-line re-entrant factory with nine queues and three service pools. Click a queue to see its cost. Routes: Q0, Q3, Q6, Q1, Q4, Q7, and Q2, Q5, Q8"></svg></div>
@@ -188,6 +211,104 @@ body{font-size:var(--text-body);line-height:1.7}
 <div class="cost-pair-legend"><span><i class="low"></i>Cheaper queue</span><span><i class="high"></i>Costlier queue</span><span>h = holding cost</span></div>
 <div id="cost-pair-panel" role="tabpanel" aria-labelledby="cost-tab-0" tabindex="0"><div class="cost-pair-grid" id="cost-pair-grid"></div><p class="cost-pair-verdict" id="cost-pair-verdict" aria-live="polite"></p></div>
 <noscript><p>Enable JavaScript to view the original and cost-swapped task diagrams.</p></noscript>
+</div></section>
+<section class="section" id="scaling" aria-labelledby="scaling-title"><div class="wrap">
+<div class="section-head">
+  <div><div class="eyebrow">07 / Scaling · OOD-1040</div><h2 id="scaling-title">Training data and <em>generalization</em></h2></div>
+  <p class="section-copy">We evaluate STGraph on the same 1,040 unseen tasks before DAgger. One experiment varies the task pool at a fixed budget. The other increases both data and training steps.</p>
+</div>
+<div class="scaling-grid">
+  <figure class="scaling-figure">
+    <figcaption><h3>Training task diversity</h3><p>STGraph-M · 12.06M parameters<br>20M training windows · 12,500 updates</p></figcaption>
+    <svg class="scaling-chart" viewBox="0 0 500 300" role="img" aria-labelledby="diversity-title diversity-desc">
+      <title id="diversity-title">Mean cost ratio by number of training tasks</title>
+      <desc id="diversity-desc">Expanding the training pool from 4,882 to 40,938 tasks reduces the mean cost ratio from 1.2073 to 1.0930. Two open circles show alternative task mixes at the same training budget.</desc>
+      <text x="17" y="21" class="scaling-axis">Mean cost ratio ↓</text>
+      <path class="scaling-gridlines" d="M65 39H474 M65 84H474 M65 129H474 M65 174H474 M65 219H474"/>
+      <g text-anchor="end"><text x="55" y="44">1.24</text><text x="55" y="89">1.20</text><text x="55" y="134">1.16</text><text x="55" y="179">1.12</text><text x="55" y="224">1.08</text></g>
+      <path d="M92 75.78L212.58 81.52L329.05 178.72L447 204.35" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+      <g fill="#2563eb" stroke="white" stroke-width="2">
+        <circle cx="92" cy="75.78" r="6"><title>4,882 tasks · 1.2073</title></circle>
+        <circle cx="212.58" cy="81.52" r="6"><title>10,053 tasks · 1.2022</title></circle>
+        <circle cx="329.05" cy="178.72" r="6"><title>20,197 tasks · 1.1158</title></circle>
+        <circle cx="447" cy="204.35" r="6"><title>40,938 tasks · 1.0930</title></circle>
+      </g>
+      <g class="scaling-value" text-anchor="middle"><text x="92" y="62">1.21</text><text x="212.58" y="67">1.20</text><text x="348" y="162">1.12</text><text x="447" y="190">1.09</text></g>
+      <g fill="white" stroke="#64748b" stroke-width="2">
+        <circle cx="181.98" cy="153.78" r="5"><title>8,369 tasks · 1.1380</title></circle>
+        <circle cx="215.56" cy="153.98" r="5"><title>10,234 tasks · 1.1378</title></circle>
+      </g>
+      <circle cx="318" cy="18" r="5" fill="white" stroke="#64748b" stroke-width="2"/><text x="330" y="23">Other task mixes</text>
+      <g text-anchor="middle">
+        <text x="92" y="244">4,882</text><text x="212.58" y="244">10,053</text><text x="329.05" y="244">20,197</text><text x="447" y="244">40,938</text>
+        <text x="269" y="278" class="scaling-axis">Training tasks (log scale)</text>
+      </g>
+    </svg>
+    <p class="scaling-takeaway">At the same training budget, expanding the pool from 4,882 to 40,938 tasks reduced the mean cost ratio by <strong>9.47%</strong>.</p>
+  </figure>
+  <figure class="scaling-figure">
+    <figcaption><h3>Training volume</h3><p>STGraph-XS, S and M · 1,600 windows per update<br>3M to 45M training windows · 1,875 to 28,125 updates</p></figcaption>
+    <svg class="scaling-chart" viewBox="0 0 500 300" role="img" aria-labelledby="volume-title volume-desc">
+      <title id="volume-title">Mean cost ratio by number of training windows</title>
+      <desc id="volume-desc">At 3, 8 and 45 million windows, mean cost ratios fall from 1.62 to 1.24 to 1.16 for XS, from 1.36 to 1.18 to 1.13 for S, and from 1.34 to 1.16 to 1.11 for M.</desc>
+      <text x="17" y="21" class="scaling-axis">Mean cost ratio ↓</text>
+      <path class="scaling-gridlines" d="M65 54H274 M65 84H274 M65 114H274 M65 144H474 M65 174H474 M65 204H474"/>
+      <g text-anchor="end"><text x="55" y="59">1.60</text><text x="55" y="89">1.50</text><text x="55" y="119">1.40</text><text x="55" y="149">1.30</text><text x="55" y="179">1.20</text><text x="55" y="209">1.10</text></g>
+      <g fill="none" stroke-width="3" stroke-linejoin="round">
+        <path stroke="#2563eb" d="M92 47.84L220.58 162.11L447 184.65 M289 46h28"/>
+        <path stroke="#b45309" d="M92 124.66L220.58 180.64L447 194.81 M289 76h28"/>
+        <path stroke="#047857" d="M92 130.62L220.58 185.86L447 200.53 M289 106h28"/>
+      </g>
+      <g fill="#2563eb" stroke="white" stroke-width="1.4">
+        <circle cx="303" cy="46" r="5"/><circle cx="92" cy="47.84" r="5"/><circle cx="220.58" cy="162.11" r="5"/><circle cx="447" cy="184.65" r="5"/>
+      </g>
+      <g fill="#b45309" stroke="white" stroke-width="1">
+        <rect x="299" y="72" width="8" height="8"/><rect x="89" y="121.66" width="6" height="6"/><rect x="217.58" y="177.64" width="6" height="6"/><rect x="444" y="191.81" width="6" height="6"/>
+      </g>
+      <g fill="#047857" stroke="white" stroke-width="1">
+        <path d="M303 101l5 5-5 5-5-5z M92 126.62l4 4-4 4-4-4z M220.58 181.86l4 4-4 4-4-4z M447 196.53l4 4-4 4-4-4z"/>
+      </g>
+      <g><text x="322" y="51">XS · 1.39M</text><text x="322" y="81">S · 3.80M</text><text x="322" y="111">M · 12.06M</text></g>
+      <g text-anchor="end" font-weight="600"><text x="477" y="51" fill="#1d4ed8">−28.1%</text><text x="477" y="81" fill="#b45309">−17.1%</text><text x="477" y="111" fill="#047857">−17.3%</text></g>
+      <text x="477" y="21" text-anchor="end">3M → 45M</text>
+      <g text-anchor="middle">
+        <text x="92" y="244">3M</text><text x="220.58" y="244">8M</text><text x="447" y="244">45M</text>
+        <text x="269" y="278" class="scaling-axis">Training windows (log scale)</text>
+      </g>
+    </svg>
+    <p class="scaling-takeaway">All three sizes improved by <strong>17.1% to 28.1%</strong> from 3M to 45M windows. The task pool also grew from 1,256 to 18,831 tasks.</p>
+  </figure>
+</div>
+<details class="scaling-data">
+  <summary>Show exact scores and evaluation method</summary>
+  <div class="scaling-grid">
+    <div class="score-table">
+      <table><caption>Task diversity · 20M windows</caption>
+        <thead><tr><th scope="col">Pool</th><th scope="col">Tasks</th><th scope="col">Mean ratio ↓</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Nested</th><td>4,882</td><td>1.2073</td></tr>
+          <tr><th scope="row">Nested</th><td>10,053</td><td>1.2022</td></tr>
+          <tr><th scope="row">Nested</th><td>20,197</td><td>1.1158</td></tr>
+          <tr><th scope="row">Nested</th><td>40,938</td><td>1.0930</td></tr>
+          <tr><th scope="row">Other mix</th><td>8,369</td><td>1.1380</td></tr>
+          <tr><th scope="row">Other mix</th><td>10,234</td><td>1.1378</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="score-table">
+      <table><caption>Training volume · mean cost ratio ↓</caption>
+        <thead><tr><th scope="col">Model</th><th scope="col">3M</th><th scope="col">8M</th><th scope="col">45M</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">XS</th><td>1.6205</td><td>1.2396</td><td>1.1645</td></tr>
+          <tr><th scope="row">S</th><td>1.3645</td><td>1.1779</td><td>1.1306</td></tr>
+          <tr><th scope="row">M</th><td>1.3446</td><td>1.1605</td><td>1.1116</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p>For each OOD-1040 task, we average cost rates over 10 simulation seeds and divide by the lowest mean cost rate among five rules: cμ, cμQ, MaxPressure, MaxQ and Fluid. We give each task equal weight. A ratio of 1.00 matches the best rule per task. Percentage changes use unrounded ratios.</p>
+  <p>The connected points in the first chart use nested task pools. The open circles use different task mixes. In the second chart, the task pool and number of updates grow together. XS and S also switch to centered scores at 45M windows. All runs use the same training seed. Lines connect measurements, not fitted power laws.</p>
+</details>
 </div></section>
 <section class="section ablation-section" id="ablations" aria-labelledby="ablation-section-title"><div class="wrap">
 <div class="section-head"><h2 id="ablation-section-title">Ablation experiments</h2><span class="ablation-direction">Arithmetic mean cost ratio ↓</span></div>
@@ -802,7 +923,7 @@ document.addEventListener('visibilitychange',syncAnimation);
 const introObserver=new IntersectionObserver(entries=>{introVisible=entries[0].isIntersecting;syncAnimation();});introObserver.observe(document.getElementById('queue-animation'));
 let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{selectDataset(document.documentElement.dataset.results||'ood1040_plugin');drawIntro();},100);});
 
-const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){document.querySelectorAll('.nav-links a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}});},{rootMargin:'-20% 0px -60% 0px'});['explore','architecture','learning','results'].forEach(id=>observer.observe(document.getElementById(id)));
+const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){document.querySelectorAll('.nav-links a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));}});},{rootMargin:'-20% 0px -60% 0px'});['explore','architecture','learning','results','scaling'].forEach(id=>observer.observe(document.getElementById(id)));
 selectTask(0);drawArchitecture();selectArch(1);selectDataset('ood1040_plugin');drawIntro();syncAnimation();document.documentElement.dataset.ready='true';
 </script>
 </body>
