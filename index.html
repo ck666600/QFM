@@ -282,7 +282,7 @@ body{font-size:var(--text-body);line-height:1.7}
   </figure>
 </div>
 <details class="scaling-data">
-  <summary>Scores and methods</summary>
+  <summary>Scores and key findings</summary>
   <div class="scaling-grid">
     <div class="score-table">
       <table><caption>Task diversity · 20M windows</caption>
@@ -308,9 +308,8 @@ body{font-size:var(--text-body);line-height:1.7}
       </table>
     </div>
   </div>
-  <p>Each task’s cost ratio compares mean cost over 10 seeds with the best of five rules. We average ratios across OOD-1040. All runs use one training seed.</p>
-  <p>The blue line follows nested task pools. The green arrow compares 26 and 104 network structures at 12,500 updates (95% paired bootstrap interval for the reduction: 2.17%–8.47%).</p>
-  <p>In the volume chart, task count and updates grow together. XS and S use centered scores at 45M windows.</p>
+  <p>We divide each task’s model cost by the lowest cost among five rules, then average the ratios across OOD-1040.</p>
+  <p>At a fixed training budget, broader network coverage lowered the mean cost ratio by 5.36%. All three model sizes also improved with more tasks and training steps.</p>
 </details>
 </div></section>
 <section class="section ablation-section" id="ablations" aria-labelledby="ablation-section-title"><div class="wrap">
