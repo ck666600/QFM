@@ -113,6 +113,15 @@ body{font-size:var(--text-body);line-height:1.7}
 .scaling-value{font-weight:600;fill:#1d4ed8;font-size:16px}
 .scaling-figure .scaling-takeaway{margin:0;padding:16px 24px;line-height:1.65;color:#334155;border-top:1px solid var(--line);background:#f8fbff}
 .scaling-takeaway strong{color:#1d4ed8}
+#task-coverage{grid-column:1/-1;scroll-margin-top:84px}
+#task-coverage .scaling-chart{margin:auto}
+#task-coverage figcaption p+p{margin-top:14px}
+@media(min-width:1001px){
+  #task-coverage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;align-items:center}
+  #task-coverage figcaption{padding:24px}
+  #task-coverage .scaling-chart{padding:16px 20px}
+  #task-coverage .scaling-takeaway{grid-column:1/-1}
+}
 .scaling-data{margin-top:20px;color:var(--muted);font-size:var(--text-note)}
 .scaling-data summary{color:#1d4ed8;cursor:pointer;font-size:var(--text-ui)}
 .scaling-data .score-table{margin-top:0}
@@ -215,14 +224,14 @@ body{font-size:var(--text-body);line-height:1.7}
 <section class="section" id="scaling" aria-labelledby="scaling-title"><div class="wrap">
 <div class="section-head">
   <div><div class="eyebrow">07 / Scaling · OOD-1040</div><h2 id="scaling-title">Training data and <em>generalization</em></h2></div>
-  <p class="section-copy">We evaluate STGraph on the same 1,040 unseen tasks before DAgger. One experiment varies the task pool at a fixed budget. The other increases both data and training steps.</p>
+  <p class="section-copy">We evaluate STGraph on the same 1,040 unseen tasks before DAgger. We compare larger task pools, longer training and broader network coverage at nearly equal task counts.</p>
 </div>
 <div class="scaling-grid">
   <figure class="scaling-figure">
     <figcaption><h3>Training task diversity</h3><p>STGraph-M · 12.06M parameters<br>20M training windows · 12,500 updates</p></figcaption>
     <svg class="scaling-chart" viewBox="0 0 500 300" role="img" aria-labelledby="diversity-title diversity-desc">
       <title id="diversity-title">Mean cost ratio by number of training tasks</title>
-      <desc id="diversity-desc">Expanding the training pool from 4,882 to 40,938 tasks reduces the mean cost ratio from 1.2073 to 1.0930. Two open circles show alternative task mixes at the same training budget.</desc>
+      <desc id="diversity-desc">Expanding the training pool from 4,882 to 40,938 tasks reduces the mean cost ratio from 1.2073 to 1.0930.</desc>
       <text x="17" y="21" class="scaling-axis">Mean cost ratio ↓</text>
       <path class="scaling-gridlines" d="M65 39H474 M65 84H474 M65 129H474 M65 174H474 M65 219H474"/>
       <g text-anchor="end"><text x="55" y="44">1.24</text><text x="55" y="89">1.20</text><text x="55" y="134">1.16</text><text x="55" y="179">1.12</text><text x="55" y="224">1.08</text></g>
@@ -234,11 +243,6 @@ body{font-size:var(--text-body);line-height:1.7}
         <circle cx="447" cy="204.35" r="6"><title>40,938 tasks · 1.0930</title></circle>
       </g>
       <g class="scaling-value" text-anchor="middle"><text x="92" y="62">1.21</text><text x="212.58" y="67">1.20</text><text x="348" y="162">1.12</text><text x="447" y="190">1.09</text></g>
-      <g fill="white" stroke="#64748b" stroke-width="2">
-        <circle cx="181.98" cy="153.78" r="5"><title>8,369 tasks · 1.1380</title></circle>
-        <circle cx="215.56" cy="153.98" r="5"><title>10,234 tasks · 1.1378</title></circle>
-      </g>
-      <circle cx="318" cy="18" r="5" fill="white" stroke="#64748b" stroke-width="2"/><text x="330" y="23">Other task mixes</text>
       <g text-anchor="middle">
         <text x="92" y="244">4,882</text><text x="212.58" y="244">10,053</text><text x="329.05" y="244">20,197</text><text x="447" y="244">40,938</text>
         <text x="269" y="278" class="scaling-axis">Training tasks (log scale)</text>
@@ -278,6 +282,31 @@ body{font-size:var(--text-body);line-height:1.7}
     </svg>
     <p class="scaling-takeaway">All three sizes improved by <strong>17.1% to 28.1%</strong> from 3M to 45M windows. The task pool also grew from 1,256 to 18,831 tasks.</p>
   </figure>
+  <figure class="scaling-figure" id="task-coverage">
+    <figcaption>
+      <h3>More diverse networks at about 10,000 tasks</h3>
+      <p>STGraph-M · 20M training windows · 12,500 updates</p>
+      <p>One pool includes every available task from 26 network structures. The other samples a quarter of the tasks from each of 104 structures. The task counts differ by just 1.8%.</p>
+    </figcaption>
+    <svg class="scaling-chart" viewBox="0 0 500 218" role="img" aria-labelledby="coverage-title coverage-desc">
+      <title id="coverage-title">Network diversity at nearly equal training task counts</title>
+      <desc id="coverage-desc">On OOD-1040, the mean cost ratio is 1.2022 for 10,053 training tasks across 26 network structures and 1.1378 for 10,234 tasks across 104 structures. Lower is better.</desc>
+      <text x="14" y="24" class="scaling-axis">Training pool</text>
+      <text x="476" y="24" text-anchor="end" class="scaling-axis">Mean cost ratio ↓</text>
+      <path class="scaling-gridlines" d="M181 46V178 M271 46V178 M361 46V178 M451 46V178 M181 78H474 M181 148H474"/>
+      <g text-anchor="middle">
+        <text x="181" y="201">1.10</text><text x="271" y="201">1.14</text>
+        <text x="361" y="201">1.18</text><text x="451" y="201">1.22</text>
+      </g>
+      <text x="14" y="73" class="scaling-axis">26 structures</text><text x="14" y="95">10,053 tasks</text>
+      <text x="14" y="143" class="scaling-axis">104 structures</text><text x="14" y="165">10,234 tasks</text>
+      <circle cx="410.95" cy="78" r="7" fill="#475569" stroke="white" stroke-width="2"><title>26 structures · 1.2022</title></circle>
+      <text x="425" y="69" class="scaling-axis">1.20</text>
+      <circle cx="266.04" cy="148" r="7" fill="#2563eb" stroke="white" stroke-width="2"><title>104 structures · 1.1378</title></circle>
+      <text x="280" y="139" class="scaling-value">1.14</text>
+    </svg>
+    <p class="scaling-takeaway">The pool covering four times as many network structures had a <strong>5.36% lower mean cost ratio</strong> on OOD-1040 (95% confidence interval: 2.17% to 8.47% lower).</p>
+  </figure>
 </div>
 <details class="scaling-data">
   <summary>Show exact scores and evaluation method</summary>
@@ -287,11 +316,11 @@ body{font-size:var(--text-body);line-height:1.7}
         <thead><tr><th scope="col">Pool</th><th scope="col">Tasks</th><th scope="col">Mean ratio ↓</th></tr></thead>
         <tbody>
           <tr><th scope="row">Nested</th><td>4,882</td><td>1.2073</td></tr>
-          <tr><th scope="row">Nested</th><td>10,053</td><td>1.2022</td></tr>
+          <tr><th scope="row">Nested · 26 structures</th><td>10,053</td><td>1.2022</td></tr>
           <tr><th scope="row">Nested</th><td>20,197</td><td>1.1158</td></tr>
           <tr><th scope="row">Nested</th><td>40,938</td><td>1.0930</td></tr>
-          <tr><th scope="row">Other mix</th><td>8,369</td><td>1.1380</td></tr>
-          <tr><th scope="row">Other mix</th><td>10,234</td><td>1.1378</td></tr>
+          <tr><th scope="row">Stratified sample</th><td>8,369</td><td>1.1380</td></tr>
+          <tr><th scope="row">25% · 104 structures</th><td>10,234</td><td>1.1378</td></tr>
         </tbody>
       </table>
     </div>
@@ -307,7 +336,8 @@ body{font-size:var(--text-body);line-height:1.7}
     </div>
   </div>
   <p>For each OOD-1040 task, we average cost rates over 10 simulation seeds and divide by the lowest mean cost rate among five rules: cμ, cμQ, MaxPressure, MaxQ and Fluid. We give each task equal weight. A ratio of 1.00 matches the best rule per task. Percentage changes use unrounded ratios.</p>
-  <p>The connected points in the first chart use nested task pools. The open circles use different task mixes. In the second chart, the task pool and number of updates grow together. XS and S also switch to centered scores at 45M windows. All runs use the same training seed. Lines connect measurements, not fitted power laws.</p>
+  <p>The first chart uses nested task pools. In the second chart, the task pool and number of updates grow together. XS and S also switch to centered scores at 45M windows. Lines connect measurements, not fitted power laws.</p>
+  <p>The third chart compares two pools with nearly equal task counts. OOD-1040 includes unseen tasks on both familiar and new network structures. The 95% interval comes from 20,000 paired bootstrap samples of test network structures. It measures variation across test networks, not training seeds. All runs use the same training seed.</p>
 </details>
 </div></section>
 <section class="section ablation-section" id="ablations" aria-labelledby="ablation-section-title"><div class="wrap">
