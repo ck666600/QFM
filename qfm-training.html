@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>QFM · 20M 训练实验报告</title>
+<title>QFM · 六专家 8M / 历史 20M 训练实验报告</title>
 <style>
 :root{--ink:#192c41;--muted:#586d7e;--border:#dce4ea;--blue:#1962be;--orange:#b64b12;--teal:#00796c}
 *{box-sizing:border-box}
@@ -167,10 +167,33 @@ footer{margin-top:22px}
 </style>
 </head>
 <body>
-<header><div><div class="flex"><strong class="brand">QFM</strong><h1>20M 模型训练报告</h1></div><small id="stamp"></small></div></header>
+<header><div><div class="flex"><strong class="brand">QFM</strong><h1>六专家 8M / 历史 20M 训练报告</h1></div><small id="stamp"></small></div></header>
 <main>
+  <!-- best6:begin -->
+  <section class="panel" id="best6">
+    <style>
+    #best6{margin:0 0 24px;scroll-margin-top:12px}
+    #best6 .b6-table{overflow:auto;margin:12px 0}
+    #best6 table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}
+    #best6 td,#best6 th{padding:8px;text-align:right;border-bottom:1px solid var(--border)}
+    #best6 th:first-child,#best6 th[scope=row]{text-align:left}
+    #best6 thead th{background:#eff4f8;color:#425d70}
+    #best6 thead th[colspan],#best6 .b6-wait{text-align:center}
+    #best6 tbody tr:nth-child(3)>*{border-top:2px solid #cddbe2}
+    #best6 strong,#best6 a{color:var(--teal)}
+    #best6 .b6-wait,#best6 small{color:var(--muted)}
+    #best6 details{margin-top:8px;overflow-wrap:anywhere}#best6 summary{cursor:pointer}
+    </style>
+    <div class="head"><h2>六专家 · 8M 窗口 · ID / OOD 闭环成本</h2><small>快照 · 2026-12-30 19:39 北京时间</small></div>
+    <div class="b6-table"><table><thead><tr><th rowspan="2">模型 · Score +</th><th rowspan="2">Step</th><th rowspan="2">LP Exact ↑</th><th colspan="3">ID1040</th><th colspan="3">OOD1040</th></tr>
+      <tr><th>成本比 ↓</th><th>P95</th><th>&gt;1.5 / &gt;2</th><th>成本比 ↓</th><th>P95</th><th>&gt;1.5 / &gt;2</th></tr></thead>
+      <tbody><tr><th scope="row">Greedy × 0.5 · R3 −0.10</th><td>3,000</td><td>70.42%</td><td colspan="3" class="b6-wait">5/87 分片完成 · 10 在跑</td><td colspan="3" class="b6-wait">12/92 分片完成 · 6 在跑</td></tr><tr><th scope="row">Greedy × 0.5 · R3 −0.10</th><td>5,000</td><td>71.05%</td><td colspan="3" class="b6-wait">7/87 分片完成 · 15 在跑</td><td colspan="3" class="b6-wait">12/92 分片完成 · 12 在跑</td></tr><tr><th scope="row">LP Regret × 1.0 · m=0.10</th><td>3,000</td><td>71.41%</td><td colspan="3" class="b6-wait">0/87 分片完成 · 6 在跑</td><td colspan="3" class="b6-wait">1/92 分片完成 · 10 在跑</td></tr><tr><th scope="row">LP Regret × 1.0 · m=0.10</th><td>5,000</td><td>—</td><td colspan="3" class="b6-wait">待存档</td><td colspan="3" class="b6-wait">待存档</td></tr></tbody></table></div>
+    <small>LP Exact 按六专家的 20,800 个固定窗口计算。闭环按原报告口径：LP 解码，每题 10 个种子 × 10,000 步，除以原基准的逐题最佳成本后等权平均。每个集合完整校验后再显示成本；点击坏例数查看题目。</small>
+
+  </section>
+  <!-- best6:end -->
   <div class="focus">
-    <div class="head"><h2>重点实验</h2><nav aria-label="报告章节">
+    <div class="head"><h2>历史实验 · 20M</h2><nav aria-label="报告章节">
       <a href="#midpoint">中间检查点 · ID / OOD</a><a href="#tail">长尾对比 · 中间 vs 末步</a>
       <a href="#loss">训练 / 验证 Loss</a><a href="#valid">验证成本与损失</a><a href="#metrics">评估指标</a><a href="#worst">坏例对比 · 先看 Step 5,000</a>
     </nav></div>
