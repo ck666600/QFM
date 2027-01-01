@@ -836,7 +836,7 @@ main[hidden]{display:none}
   <p class="note" id="b6-loss-note"></p>
 </section>
 <section id="b6-valid">
-  <div class="head"><h2><span>02</span>验证集对比 · ID1040</h2>
+  <div class="head"><h2><span>02</span>闭环成本与验证对比 · ID1040 / Train1040</h2>
     <label><input type="checkbox" id="b6-zoom"> 从 1,000 步起</label>
   </div>
   <div class="pairedPlots">
@@ -847,10 +847,28 @@ main[hidden]{display:none}
       <p class="note">按各自训练目标计算。LP Regret 与 Greedy 的总损失不宜直接排名。</p>
     </article>
     <article>
-      <div class="head"><h3>验证闭环成本比 ↓ · 10 种子</h3></div>
+      <div class="head"><h3>ID 验证闭环成本比 ↓ · 10 种子</h3></div>
       <div class="plot"><svg id="b6-ratioCurve" role="img" aria-label="十二组实验在 ID1040 的闭环成本比"></svg></div>
       <p class="plotHint" id="b6-ratioHint"></p><div class="legend" id="b6-ratioLegend"></div>
       <p class="note">仅重标只测了 3,000 和 5,000 步。点表示实测结果，未测步数不做插值。</p>
+    </article>
+  </div>
+  <div class="pairedPlots">
+    <article>
+      <div class="head"><h3>Train 闭环成本比 ↓ · 等权 1,040 题</h3></div>
+      <div class="plot"><svg id="b6-trainRatioCurve" role="img" aria-label="C 与 E 六组实验在 Train1040 的闭环成本比"></svg></div>
+      <p class="plotHint" id="b6-trainRatioHint"></p><div class="legend" id="b6-trainRatioLegend"></div>
+      <p class="note">1,040 道纯训练题直接等权平均（不加权，六专家最优分母），仅含 C / E 六组 1,000–3,000 步。</p>
+    </article>
+    <article>
+      <div class="head"><h3>Train 末步闭环成本比分布 · 3,000 步</h3>
+        <div class="tabs" id="b6-trainCostRange" role="group" aria-label="Best6 Train 成本比范围">
+          <button value="main" aria-pressed="true">0.7–1.5</button><button value="full">全范围</button>
+        </div>
+      </div>
+      <div class="plot"><svg id="b6-trainCostCurve" role="img" aria-label="末步 Train 成本比累计分布"></svg></div>
+      <p class="plotHint" id="b6-trainCostHint"></p><div class="legend" id="b6-trainCostLegend"></div>
+      <p class="note">C / E 六组在 3,000 步的 1,040 道纯训练题累计分布。曲线越高，达标题目越多。</p>
     </article>
   </div>
   <article><h3>各步 ID 验证成本比</h3>
@@ -859,7 +877,7 @@ main[hidden]{display:none}
   </article>
   <div class="pairedPlots">
     <article>
-      <div class="head"><h3>末步闭环成本比分布</h3>
+      <div class="head"><h3>ID 末步闭环成本比分布</h3>
         <div class="tabs" id="b6-costRange" role="group" aria-label="Best6 成本比范围">
           <button value="main" aria-pressed="true">0.7–1.5</button><button value="full">全范围</button>
         </div>
@@ -880,7 +898,7 @@ main[hidden]{display:none}
       <p class="note">每题 20 个固定窗口，共 20,800 个。标有 + R3 的组在 Score 分量中含修正，跨目标可比较 LP 一致率与动作 L1。</p>
     </article>
   </div>
-  <p class="note">ID1040 是开发集，不是独立盲测。此节固定窗口和闭环验证均不含 OOD1040。</p>
+  <p class="note">ID1040 是开发集，Train1040 为 1,040 道纯训练题等权样本（仅 C / E 六组 1,000–3,000 步）。此节固定窗口验证均来自 ID1040，不含 OOD1040。</p>
 </section>
 <section id="b6-eval">
   <div class="head"><h2><span>03</span>评估指标</h2>
@@ -1620,7 +1638,7 @@ function drawSteps(id,key,models,zoom,zoomStart=1250){
   const all=series.flatMap(s=>s.pts), vals=all.map(p=>p[key]), end=Math.max(start+1,...all.map(p=>p.update));
   const min=Math.min(...vals),max=Math.max(...vals),pad=Math.max((max-min)*.09,.0001);
   const format=v=>key==="valid_lp_exact"?`${fmt(v*100,2)}%`:fmt(v,5);
-  const label={valid_score:"验证 Score Loss",valid_lp_exact:"LP 完全一致率",valid_action_l1:"平均动作 L1",valid_loss:"验证 Loss",ratio:"平均成本比"}[key];
+  const label={valid_score:"验证 Score Loss",valid_lp_exact:"LP 完全一致率",valid_action_l1:"平均动作 L1",valid_loss:"验证 Loss",ratio:"平均成本比",train_ratio:"Train 平均成本比"}[key];
   const scale=axes(svg,start,end,Math.max(0,min-pad),max+pad,"优化器步数",label,num,
     v=>key==="valid_lp_exact"?`${fmt(v*100,1)}%`:fmt(v,3));
   const {x,y}=scale;
@@ -1926,7 +1944,7 @@ drawCases();
     r.sparse=id.startsWith("relabel");
     labels[id]=title;
     colors[id]=color;
-    for(const p of r.points) p.ratio=metrics[`${id}/${p.update}`]?.id1040.mean;
+    for(const p of r.points){ p.ratio=metrics[`${id}/${p.update}`]?.id1040.mean; p.train_ratio=metrics[`${id}/${p.update}`]?.train1040?.mean; }
     const row=el("rollouts").tBodies[0].insertRow();
     const name=document.createElement("th");
     name.textContent=title;
@@ -1942,6 +1960,10 @@ drawCases();
   const latest=r=>Math.max(...Object.keys(r.ratios).map(Number));
   const costs=series.map(r=>({r,values:ids.map(i=>r.ratios[latest(r)][i]).sort((a,b)=>a-b),
     mean:metrics[r.id+"/"+latest(r)].id1040.mean}));
+  const trainCosts=series.filter(r=>r.trainRatios && Object.keys(r.trainRatios).length).map(r=>{
+    const s=Math.max(...Object.keys(r.trainRatios).map(Number));
+    return {r,values:[...r.trainRatios[s]].sort((a,b)=>a-b),mean:metrics[r.id+"/"+s].train1040.mean};
+  });
   const overview=series.filter(r=>r.id.startsWith("off-only-")).flatMap(r=>[1000,2000,3000,4000,5000].map(s=>{
     const key=`${r.id}/${s}`, {id1040,ood1040,both}=metrics[key];
     return {r,s,key,values:[id1040.mean,ood1040.mean,both.mean,both.bad]};
@@ -1979,8 +2001,10 @@ drawCases();
     const zoom=el("zoom").checked;
     drawSteps("b6-loss","valid_loss",series,zoom,1000);
     drawSteps("b6-ratio","ratio",series,zoom,1000);
+    drawSteps("b6-trainRatio","train_ratio",series,zoom,1000);
     drawSteps("b6-valid",chosen("validation"),series,zoom,1000);
     costDistribution("b6-cost",costs);
+    costDistribution("b6-trainCost",trainCosts);
   }
   function drawEvaluation(){
     const r=models[model.value], s=Number(step.value), scope=chosen("splits");
@@ -2118,6 +2142,7 @@ drawCases();
     else drawLoss();
   });
   tabs("costRange",()=>costDistribution("b6-cost",costs));
+  tabs("trainCostRange",()=>costDistribution("b6-trainCost",trainCosts));
   tabs("validation",drawValidation);
   for(const id of ["splits","case-splits"]) tabs(id,v=>{
     press("splits",v);press("case-splits",v);syncBase();drawEvaluation();drawCases();
